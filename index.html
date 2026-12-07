@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekapin – program rekap nilai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--coral:#F4694F;--cream:#FFF4E6;--ink:#2B2220;--blue:#3B82D6;--purple:#8B7FDB;--pink:#D9507F;--green:#4FB88F;--orange:#F2A62B;--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Rubik,"Nunito","Segoe UI",system-ui,sans-serif;background:var(--cream);color:var(--ink);overflow:hidden}
+button,input{font:inherit;color:inherit}
+.page{position:fixed;inset:0;display:none;overflow-y:auto;overflow-x:hidden;justify-content:center;padding:24px 20px 40px}
+.page.active{display:flex}
+.wrap{width:100%;max-width:420px;margin:auto;display:flex;flex-direction:column;align-items:center}
+.pop{animation:pop .7s var(--spring) both;animation-delay:calc(var(--i,0)*80ms)}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.7) rotate(-4deg)}to{opacity:1;transform:none}}
+
+/* ---------- Intro ---------- */
+#intro{background:var(--coral);align-items:center}
+#intro .wrap{gap:10px}
+.logo{font-size:58px;font-weight:700;color:#fff;letter-spacing:-1px;display:flex}
+.logo span{display:inline-block;animation:drop .7s var(--spring) both;animation-delay:calc(.5s + var(--i)*70ms)}
+@keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(12deg)}to{opacity:1;transform:none}}
+.sub{color:#fff;opacity:.92;font-size:18px;font-weight:500;animation:pop .7s var(--spring) 1.2s both}
+.dots{display:flex;gap:7px;margin-top:18px;animation:pop .5s 1.3s both}
+.dots i{width:9px;height:9px;border-radius:50%;background:#fff;animation:bob .6s ease-in-out infinite alternate;animation-delay:calc(var(--i)*.15s)}
+@keyframes bob{to{transform:translateY(-9px);opacity:.5}}
+
+/* ---------- Mascot ---------- */
+.mascot{width:150px;height:150px;overflow:visible;cursor:pointer;animation:sway 4s ease-in-out infinite}
+.mascot .mouth{transition:d .3s var(--spring),fill .2s}
+.mascot.hop{animation:hop .6s var(--spring)}
+@keyframes sway{50%{transform:rotate(5deg) translateY(-4px)}}
+@keyframes hop{30%{transform:translateY(-26px) scale(.92,1.1)}60%{transform:scale(1.1,.88)}}
+.eyeg{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.pupil{transition:transform .12s ease-out}
+.bubble{background:#fff;border-radius:18px;padding:10px 18px;font-weight:500;margin:6px 0 18px;position:relative;box-shadow:0 4px 0 rgba(43,34,32,.08);transition:transform .3s var(--spring)}
+.bubble.bump{transform:scale(1.12) rotate(-2deg)}
+.bubble::before{content:"";position:absolute;top:-7px;left:50%;margin-left:-7px;width:14px;height:14px;background:#fff;transform:rotate(45deg);border-radius:3px}
+
+/* ---------- Input ---------- */
+#input .wrap{padding-top:6px}
+h2{font-size:22px;font-weight:600;text-align:center}
+.nama{width:100%;border:3px solid transparent;background:#fff;border-radius:16px;padding:15px 18px;font-size:17px;outline:none;box-shadow:0 4px 0 rgba(43,34,32,.08);transition:transform .3s var(--spring),border-color .2s}
+.nama:focus{border-color:var(--coral);transform:scale(1.03) rotate(-.6deg)}
+.nama::placeholder,.tile input::placeholder{color:#b9aca0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;margin:22px 0}
+.tile{background:var(--c);border-radius:22px;padding:14px 14px 16px;color:#fff;transform:rotate(var(--r));transition:transform .45s var(--spring),box-shadow .3s;box-shadow:0 5px 0 rgba(43,34,32,.14);position:relative;overflow:hidden}
+.tile:focus-within{transform:rotate(0) scale(1.08) translateY(-4px);box-shadow:0 12px 0 rgba(43,34,32,.14);z-index:2}
+.tile b{display:flex;justify-content:space-between;font-weight:600;font-size:17px;margin-bottom:10px}
+.tile b em{font-style:normal;opacity:0;transform:scale(0);transition:.35s var(--spring)}
+.tile.ok b em{opacity:1;transform:scale(1) rotate(10deg)}
+.tile input{width:100%;border:0;border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.95);color:var(--ink);font-size:17px;font-weight:500;outline:none}
+.bar{height:7px;border-radius:9px;background:rgba(255,255,255,.3);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .5s var(--spring)}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-9px) rotate(-3deg)}40%{transform:translateX(9px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.btn{width:100%;border:0;border-radius:18px;background:var(--coral);color:#fff;font-weight:600;font-size:19px;padding:16px;cursor:pointer;box-shadow:0 6px 0 #c24a34;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.btn:hover{animation:wiggle .5s}
+.btn:active{transform:translateY(5px) scale(.97,.93);box-shadow:0 1px 0 #c24a34}
+.btn.load{pointer-events:none;opacity:.9}
+.btn.load::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 16px,rgba(255,255,255,.18) 16px 32px);animation:slide .6s linear infinite}
+@keyframes slide{to{background-position:45px 0}}
+@keyframes wiggle{25%{transform:rotate(-2deg) scale(1.02)}75%{transform:rotate(2deg) scale(1.02)}}
+.btn.alt{background:var(--ink);box-shadow:0 6px 0 #000}
+.btn.alt:active{box-shadow:0 1px 0 #000}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;max-width:90vw;font-size:14px;transition:transform .5s var(--spring);z-index:60;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+
+/* ---------- Hasil ---------- */
+#hasil .wrap{gap:0}
+.hi{font-size:15px;opacity:.7;margin-top:4px}
+.score{position:relative;width:190px;height:190px;margin:10px 0 4px}
+.score svg{width:100%;height:100%;transform:rotate(-90deg)}
+.score circle{fill:none;stroke-width:16;stroke-linecap:round}
+.score .bg{stroke:#f0dcc6}
+.score .fg{stroke:var(--g);stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)}
+.score .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:46px;font-weight:700;line-height:1}
+.score .num small{font-size:13px;font-weight:500;opacity:.6;margin-top:4px}
+.grade{position:absolute;right:-10px;bottom:-6px;width:68px;height:68px;border-radius:50%;background:var(--g);color:#fff;font-size:38px;font-weight:700;display:grid;place-items:center;border:5px solid var(--cream);transform:scale(0) rotate(-90deg);transition:transform .7s var(--spring) 1s}
+.grade.in{transform:scale(1) rotate(0)}
+.msg{font-size:26px;font-weight:700;margin-top:10px;cursor:pointer;user-select:none;text-align:center;color:var(--g)}
+.msg span{display:inline-block;animation:letter .6s var(--spring) both;animation-delay:calc(1.4s + var(--i)*35ms)}
+.msg.re span{animation-delay:calc(var(--i)*30ms)}
+@keyframes letter{from{opacity:0;transform:translateY(24px) scale(.4)}to{opacity:1;transform:none}}
+.chip{display:inline-block;border-radius:99px;padding:5px 14px;font-size:13px;font-weight:600;color:#fff;background:var(--g)}
+.status{margin:12px 0 18px}
+.tbl{width:100%;display:grid;gap:10px;margin-bottom:22px}
+.row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 3px 0 rgba(43,34,32,.07);border-left:9px solid var(--c);animation:slideIn .6s var(--spring) both;animation-delay:calc(1.7s + var(--i)*110ms);transition:transform .3s var(--spring)}
+.row:hover{transform:translateX(6px) rotate(.6deg)}
+.row span{flex:1;font-weight:500}
+.row strong{font-size:18px}
+.row .chip{background:var(--green)}
+.row .chip.rem{background:var(--coral)}
+@keyframes slideIn{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.tbl-h{width:100%;font-weight:600;margin:14px 0 10px}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:3px;z-index:40;pointer-events:none;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
+
+/* ---------- Transisi ---------- */
+#wipe{position:fixed;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;z-index:50;pointer-events:none;transform:scale(0);transition:transform .6s cubic-bezier(.7,0,.3,1)}
+#wipe.on{transform:scale(70) rotate(120deg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. INTRO ============ -->
+<section id="intro" class="page active">
+  <div class="wrap">
+    <svg viewBox="0 0 200 110" width="200" id="introEyes" style="overflow:visible;animation:pop .8s var(--spring) both">
+      <g id="introEyeG"></g>
+      <path d="M80 98 Q100 114 120 98" fill="none" stroke="#2B2220" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div class="logo" id="logo"></div>
+    <div class="sub">program rekap nilai</div>
+    <div class="dots"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></div>
+  </div>
+</section>
+
+<!-- ============ 2. INPUT ============ -->
+<section id="input" class="page">
+  <form class="wrap" id="form" novalidate autocomplete="off">
+    <div class="pop" style="--i:0" id="mascotBox1"></div>
+    <div class="bubble pop" style="--i:1" id="bubble">Hai! Siapa nama mahasiswanya?</div>
+    <input class="nama pop" style="--i:2" id="nama" placeholder="Ketik nama mahasiswa" maxlength="40">
+    <div class="grid" id="grid"></div>
+    <button class="btn pop" style="--i:7" id="btnRekap" type="submit">Rekap</button>
+  </form>
+</section>
+
+<!-- ============ 3. HASIL ============ -->
+<section id="hasil" class="page">
+  <div class="wrap">
+    <div id="mascotBox2"></div>
+    <div class="hi" id="hiNama"></div>
+    <div class="score" id="score">
+      <svg viewBox="0 0 160 160"><circle class="bg" cx="80" cy="80" r="70"/><circle class="fg" id="ring" cx="80" cy="80" r="70"/></svg>
+      <div class="num"><span id="rata">0</span><small>rata-rata</small></div>
+      <div class="grade" id="grade">A</div>
+    </div>
+    <div class="msg" id="msg" title="Klik untuk kata lain"></div>
+    <div class="status"><span class="chip" id="statusChip"></span></div>
+    <div class="tbl-h">Rincian nilai</div>
+    <div class="tbl" id="tbl"></div>
+    <button class="btn alt" id="btnUlang">Hitung kembali</button>
+  </div>
+</section>
+
+<svg id="wipe" viewBox="0 0 200 200"><g fill="#F4694F" id="wipeFlower"></g></svg>
+<div class="toast" id="toast"></div>
+
+<script>
+// Kosongkan jika halaman disajikan ServerRekap. Untuk Vercel isi URL Render, mis. 'https://rekapin.onrender.com'
+const API = '';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const KOMP = [['Tugas','var(--blue)','-2deg'],['Kuis','var(--purple)','1.8deg'],['UTS','var(--pink)','2deg'],['UAS','var(--green)','-1.5deg']];
+const GRADE = {A:'#4FB88F',B:'#3B82D6',C:'#F2A62B',D:'#F4694F',E:'#8B7FDB'};
+const PESAN = {
+  A:['Luar biasa!','Keren banget!','Pertahankan ya!'],
+  B:['Kerja bagus!','Hampir sempurna!','Sedikit lagi, bisa A!'],
+  C:['Lebih semangat ya!','Kamu pasti bisa naik!','Ayo gas lagi!'],
+  D:['Belajar lebih giat ya','Pelan-pelan, pasti bisa','Jangan menyerah dulu!'],
+  E:['Yah, jangan menyerah','Masih ada kesempatan!','Bangkit lagi yuk!']
+};
+const MOUTH = {happy:'M84 122 Q100 140 116 122', ok:'M90 129 H110', sad:'M86 134 Q100 118 114 134', o:'M94 127 Q100 116 106 127 Q100 138 94 127Z'};
+
+/* ---------- Maskot Petal ---------- */
+const eye = (cx,cy,r) => `<g class="eyeg"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#2B2220" stroke-width="4"/>
+  <g class="pupil"><circle cx="${cx}" cy="${cy}" r="${r*.58}" fill="#2B2220"/><circle cx="${cx+r*.2}" cy="${cy-r*.22}" r="${r*.2}" fill="#fff"/></g>
+  ${[-1,0,1].map(k=>`<line x1="${cx+k*r*.7}" y1="${cy-r-3}" x2="${cx+k*r*.95}" y2="${cy-r-11}" stroke="#2B2220" stroke-width="3" stroke-linecap="round"/>`).join('')}</g>`;
+const petals = [0,1,2,3,4].map(i => {const a=(i*72-90)*Math.PI/180;return `<circle cx="${100+52*Math.cos(a)}" cy="${100+52*Math.sin(a)}" r="42"/>`}).join('') + '<circle cx="100" cy="100" r="55"/>';
+const flower = `<g fill="#F4694F" stroke="#2B2220" stroke-width="9">${petals}</g><g fill="#F4694F">${petals}</g>`;
+const mascot = () => `<svg class="mascot" viewBox="0 0 200 200">${flower}${eye(76,98,17)}${eye(124,98,17)}<path class="mouth" d="${MOUTH.happy}" fill="none" stroke="#2B2220" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+$('#mascotBox1').innerHTML = mascot();
+$('#mascotBox2').innerHTML = mascot();
+$('#wipeFlower').innerHTML = petals;
+$('#introEyeG').innerHTML = eye(60,48,36) + eye(140,48,36);
+$('#logo').innerHTML = [...'Rekapin'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
+const mood = m => $$('.mouth').forEach(p => {p.setAttribute('d',MOUTH[m]);p.setAttribute('fill',m==='o'?'#2B2220':'none')});
+const hop = () => $$('.mascot').forEach(m => {m.classList.remove('hop');void m.getBoundingClientRect();m.classList.add('hop')});
+
+/* ---------- Mata mengikuti kursor / fokus input ---------- */
+let mx = innerWidth/2, my = innerHeight/2, look = null;
+function aim(){
+  $$('.pupil').forEach(p => {
+    const r = p.closest('svg').getBoundingClientRect();
+    let dx = mx-(r.left+r.width/2), dy = my-(r.top+r.height/2);
+    if (look) {dx = look.x*100; dy = look.y*100}
+    const d = Math.hypot(dx,dy)||1, k = Math.min(8, d/18)/d;
+    p.style.transform = `translate(${dx*k}px,${dy*k}px)`;
+  });
+}
+addEventListener('pointermove', e => {mx=e.clientX;my=e.clientY;aim()});
+setInterval(aim, 150);
+
+/* ---------- Transisi bunga ---------- */
+const wipe = $('#wipe');
+function go(id, origin, onShow){
+  const r = origin.getBoundingClientRect();
+  wipe.style.left = (r.left+r.width/2)+'px'; wipe.style.top = (r.top+r.height/2)+'px';
+  wipe.classList.add('on');
+  setTimeout(() => {
+    $$('.page').forEach(p => p.classList.remove('active'));
+    $('#'+id).classList.add('active');
+    onShow && onShow();
+    wipe.classList.remove('on');
+  }, 620);
+}
+
+/* ---------- 1. Intro: 2 detik lalu pindah ---------- */
+setTimeout(() => look={x:-1,y:0.3}, 500);
+setTimeout(() => look={x:1,y:0.3}, 1100);
+setTimeout(() => look=null, 1600);
+setTimeout(() => go('input', $('#introEyes'), () => {mood('happy');hop()}), 1900);
+
+/* ---------- 2. Input ---------- */
+const grid = $('#grid');
+KOMP.forEach(([n,c,r],i) => {
+  grid.insertAdjacentHTML('beforeend', `<label class="tile pop" style="--c:${c};--r:${r};--i:${i+3}" data-i="${i}">
+    <b>${n}<em>✓</em></b><input inputmode="decimal" placeholder="0 – 100" maxlength="6"><div class="bar"><i></i></div></label>`);
+});
+const say = t => {const b=$('#bubble');b.textContent=t;b.classList.add('bump');setTimeout(()=>b.classList.remove('bump'),300)};
+const toast = t => {const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)};
+const shake = el => {el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+const val = s => s.trim() === '' ? NaN : Number(s.replace(',','.'));
+
+$('#nama').addEventListener('focus', () => {look={x:0,y:1};mood('o');say('Hai! Siapa nama mahasiswanya?')});
+$('#nama').addEventListener('input', e => {
+  const n = e.target.value.trim();
+  say(n ? `Halo, ${n}!` : 'Hai! Siapa nama mahasiswanya?'); hop();
+});
+$$('.tile').forEach(t => {
+  const inp = t.querySelector('input'), bar = t.querySelector('.bar i'), n = KOMP[t.dataset.i][0];
+  inp.addEventListener('focus', () => {look={x:t.dataset.i%2?1:-1,y:1};mood('o');say(`Nilai ${n} berapa?`)});
+  inp.addEventListener('blur', () => {look=null;mood('happy')});
+  inp.addEventListener('input', () => {
+    inp.value = inp.value.replace(/[^0-9.,]/g,'');
+    const v = val(inp.value), ok = v>=0 && v<=100;
+    t.classList.toggle('ok', ok);
+    bar.style.width = (ok ? v : 0) + '%';
+    if (!isNaN(v) && !ok){shake(t);mood('sad');say(`${n} harus 0 sampai 100!`)}
+    else if (ok){mood(v>=85?'happy':v>=60?'ok':'sad');say(v>=85?'Wah, bagus!':v>=60?'Oke, lanjut!':'Hmm, remedial nih…')}
+  });
+});
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nama = $('#nama').value.trim(), btn = $('#btnRekap');
+  if (!nama){shake($('#nama'));mood('sad');say('Nama-nya diisi dulu ya');$('#nama').focus();return}
+  const vals = [];
+  for (const t of $$('.tile')) {
+    const v = val(t.querySelector('input').value);
+    if (!(v>=0 && v<=100)){shake(t);mood('sad');say(`Isi nilai ${KOMP[t.dataset.i][0]} (0–100)`);t.querySelector('input').focus();return}
+    vals.push(v);
+  }
+  btn.classList.add('load'); btn.textContent = 'Java sedang menghitung…'; look={x:0,y:-1};
+  try {
+    const res = await fetch(API + '/rekap', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({nama,tugas:vals[0],kuis:vals[1],uts:vals[2],uas:vals[3]})});
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { throw new Error('Jawaban bukan dari ServerRekap (status ' + res.status + '). Jalankan "java ServerRekap" lalu buka http://localhost:8080'); }
+    if (data.error) throw new Error(data.error);
+    look = null;
+    go('hasil', btn, () => tampil(data));
+  } catch (err) {
+    look = null; mood('sad'); shake(btn);
+    toast(location.protocol==='file:' ? 'Buka lewat http://localhost:8080 (jalankan ServerRekap dulu)' : 'Gagal: '+err.message);
+  } finally {
+    setTimeout(() => {btn.classList.remove('load');btn.textContent='Rekap'}, 700);
+  }
+});
+
+/* ---------- 3. Hasil ---------- */
+let pesanIdx = 0, pred = 'A';
+function tulisPesan(re){
+  const msg = $('#msg'), t = PESAN[pred][pesanIdx % PESAN[pred].length];
+  msg.classList.toggle('re', !!re);
+  msg.innerHTML = [...t].map((c,i)=>`<span style="--i:${i}">${c===' '?'&nbsp;':c}</span>`).join('');
+}
+function tampil(d){
+  pred = PESAN[d.predikat] ? d.predikat : 'E'; pesanIdx = 0;
+  const g = GRADE[pred], page = $('#hasil');
+  page.style.setProperty('--g', g);
+  $('#hiNama').textContent = 'Rekap nilai ' + d.nama;
+  $('#grade').textContent = d.predikat; $('#grade').classList.remove('in');
+  const lulus = d.status === 'LULUS';
+  const chip = $('#statusChip'); chip.textContent = lulus ? 'LULUS' : 'TIDAK LULUS'; chip.style.background = lulus ? GRADE.A : GRADE.D;
+  tulisPesan(false);
+  $('#tbl').innerHTML = d.nilai.map((n,i) => `<div class="row" style="--c:${KOMP[i][1]};--i:${i}"><span>${KOMP[i][0]}</span><strong>${n}</strong><em class="chip ${d.ket[i]==='Lulus'?'':'rem'}" style="font-style:normal">${d.ket[i]}</em></div>`).join('');
+  mood(pred==='A'||pred==='B' ? 'happy' : pred==='C' ? 'ok' : 'sad'); hop();
+
+  const ring = $('#ring'); ring.style.transition = 'none'; ring.style.strokeDashoffset = 440; void ring.getBoundingClientRect();
+  ring.style.transition = ''; ring.style.strokeDashoffset = 440*(1-d.rata/100);
+  const el = $('#rata'), t0 = performance.now();
+  (function tick(t){
+    const k = Math.min(1,(t-t0)/1300), e = 1-Math.pow(1-k,3);
+    el.textContent = (d.rata*e).toFixed(1).replace(/\.0$/,'');
+    if (k<1) requestAnimationFrame(tick); else el.textContent = d.rata;
+  })(t0);
+  setTimeout(() => $('#grade').classList.add('in'), 50);
+  if (pred==='A' || pred==='B') setTimeout(confetti, 1300);
+}
+$('#msg').addEventListener('click', () => {pesanIdx++;tulisPesan(true);hop()});
+$('#mascotBox2').addEventListener('click', hop);
+$('#mascotBox1').addEventListener('click', hop);
+
+function confetti(){
+  const cols = Object.values(GRADE).concat('#D9507F');
+  for (let i=0;i<40;i++){
+    const c = document.createElement('i'); c.className='confetti';
+    c.style.cssText = `left:${Math.random()*100}vw;background:${cols[i%cols.length]};--x:${(Math.random()-.5)*160}px;--r:${Math.random()*900-450}deg;animation-delay:${Math.random()*.5}s`;
+    document.body.appendChild(c); setTimeout(()=>c.remove(), 3000);
+  }
+}
+
+$('#btnUlang').addEventListener('click', e => {
+  go('input', e.currentTarget, () => {
+    $('#form').reset(); $$('.tile').forEach(t => {t.classList.remove('ok');t.querySelector('.bar i').style.width=0});
+    say('Hai! Siapa nama mahasiswanya?'); mood('happy'); hop();
+  });
+});
+</script>
+</body>
+</html>
